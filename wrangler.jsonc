@@ -6,10 +6,14 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "binding": "ASSETS", "directory": "./dist" },
   "observability": { "enabled": true },
+  "workers_dev": true,
+  // Old versions would otherwise stay reachable, connected to the live database.
+  "preview_urls": false,
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "yajohny-blog",
+      "database_id": "a951ebe0-f3a9-4723-8775-01230b5df209",
       "migrations_dir": "migrations"
     }
   ],
