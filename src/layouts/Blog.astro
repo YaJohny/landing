@@ -1,5 +1,6 @@
 ---
 import type { ComponentProps } from 'astro/types';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import Base from './Base.astro';
 
 type Props = ComponentProps<typeof Base>;
@@ -15,7 +16,7 @@ type Props = ComponentProps<typeof Base>;
         <a href="/blog">Writing</a>
         <a href="/#contact">Contact</a>
       </nav>
-      <span class="place">Tashkent, Uzbekistan</span>
+      <span class="place">Tashkent, Uzbekistan <ThemeToggle /></span>
     </div>
   </header>
   <main><slot /></main>

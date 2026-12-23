@@ -12,17 +12,21 @@ interface Props {
 const { title, description = SITE.description, type = 'website', noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const image = new URL('/og.png', SITE.url).href;
+
+// Set by the theme switch. Without it, the page follows the visitor's system setting.
+const saved = Astro.cookies.get('theme')?.value;
+const theme = saved === 'light' || saved === 'dark' ? saved : undefined;
+const colors = { light: '#f1ede4', dark: '#11100e' };
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme={theme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f1ede4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#11100e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={colors[theme ?? 'light']} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={colors[theme ?? 'dark']} media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {noindex ? (
       <meta name="robots" content="noindex, nofollow" />

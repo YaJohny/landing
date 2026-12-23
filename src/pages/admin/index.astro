@@ -1,4 +1,5 @@
 ---
+import ThemeToggle from '../../components/ThemeToggle.astro';
 import Admin from '../../layouts/Admin.astro';
 import { listAll } from '../../lib/posts';
 import { formatDate } from '../../lib/site';
@@ -14,6 +15,7 @@ const deleted = Astro.url.searchParams.has('deleted');
       <div class="actions">
         <a class="btn primary" href="/admin/edit/new">New post</a>
         <a class="btn" href="/blog">View blog</a>
+        <ThemeToggle />
         <form method="post" action="/admin/logout"><button class="btn plain">Log out</button></form>
       </div>
     </div>

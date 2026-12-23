@@ -4,6 +4,7 @@
 .admin form{margin:0}
 .btn{display:inline-block;font-family:var(--mono);font-size:13px;letter-spacing:0.04em;color:var(--ink);background:var(--paper);border:2px solid var(--rule);padding:10px 16px;text-decoration:none;cursor:pointer;border-radius:0}
 .btn:hover{color:var(--hot)}
+.admin .theme-toggle{font-family:var(--mono);font-size:13px;padding:11px 16px}
 .btn.primary{background:var(--ink);color:var(--paper)}
 .btn.primary:hover{background:var(--hot);border-color:var(--hot);color:#fff}
 .btn.plain{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:3px}
