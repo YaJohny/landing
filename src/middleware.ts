@@ -1,9 +1,11 @@
 import { defineMiddleware } from 'astro:middleware';
 import { isLoggedIn } from './lib/auth';
 
-const CSP = [
+/** Cloudflare Web Analytics is added to public pages by Cloudflare; admin pages stay without it. */
+const contentSecurityPolicy = (isAdmin: boolean) => [
   "default-src 'self'",
-  "script-src 'self'",
+  `script-src 'self'${isAdmin ? '' : ' https://static.cloudflareinsights.com'}`,
+  `connect-src 'self'${isAdmin ? '' : ' https://cloudflareinsights.com'}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' https: data:",
   "object-src 'none'",
@@ -39,7 +41,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (import.meta.env.PROD) {
     response.headers.set('Strict-Transport-Security', 'max-age=31536000');
     // Not in development: the dev server relies on inline scripts.
-    response.headers.set('Content-Security-Policy', CSP);
+    response.headers.set('Content-Security-Policy', contentSecurityPolicy(isAdmin));
   }
   if (isAdmin) {
     response.headers.set('Cache-Control', 'no-store');
