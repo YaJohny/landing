@@ -1,0 +1,145 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { deletePost, getPost, savePost, slugTaken, tagList, type PostInput } from '../../../lib/posts';
+import { slugify } from '../../../lib/slug';
+
+const LIMITS = { title: 200, summary: 400, tags: 200, body: 200_000 };
+
+const param = Astro.params.id!;
+const id = param === 'new' ? null : /^\d{1,15}$/.test(param) ? Number(param) : NaN;
+const post = id === null || Number.isNaN(id) ? null : await getPost(id);
+if (id !== null && !post) return Astro.rewrite('/404');
+
+let values: PostInput = post ?? { title: '', slug: '', summary: '', body: '', tags: '' };
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const text = (name: string) => String(form.get(name) ?? '').replace(/\r\n/g, '\n').trim();
+  const action = text('action');
+
+  if (action === 'delete' && id !== null) {
+    await deletePost(id);
+    return Astro.redirect('/admin?deleted', 303);
+  }
+
+  values = {
+    title: text('title'),
+    slug: slugify(text('slug') || text('title')),
+    summary: text('summary'),
+    body: text('body'),
+    tags: tagList(text('tags')).join(', '),
+  };
+  // "save" keeps the current state; publish and unpublish change it.
+  const publish = action === 'publish' || (action === 'save' && post?.published === 1);
+  const tooLong = (Object.keys(LIMITS) as (keyof typeof LIMITS)[]).find(
+    (key) => values[key].length > LIMITS[key],
+  );
+
+  if (!['save', 'publish', 'unpublish'].includes(action)) error = 'Unknown action.';
+  else if (!values.title) error = 'Add a title.';
+  else if (!values.slug) error = 'Add an address using Latin letters or numbers.';
+  else if (tooLong) error = `The ${tooLong} is too long (at most ${LIMITS[tooLong]} characters).`;
+  else if (publish && !values.body) error = 'Write something before publishing.';
+  else if (await slugTaken(values.slug, id)) error = `Another post already uses /blog/${values.slug}.`;
+
+  if (!error) {
+    const savedId = await savePost(id, values, publish);
+    return Astro.redirect(`/admin/edit/${savedId}?saved`, 303);
+  }
+  Astro.response.status = 422;
+}
+
+const live = post?.published === 1;
+const saved = Astro.request.method === 'GET' && Astro.url.searchParams.has('saved');
+---
+
+<Admin title={post ? 'Edit post' : 'New post'}>
+  <main class="admin">
+    <div class="top">
+      <h1>{post ? 'Edit post' : 'New post'}</h1>
+      <div class="actions">
+        {live && <a class="btn" href={`/blog/${post.slug}`} target="_blank">View post</a>}
+        <a class="btn plain" href="/admin">All posts</a>
+      </div>
+    </div>
+
+    {error && <div class="message" role="alert"><p>{error} Nothing was saved.</p></div>}
+    {saved && (
+      <div class="message" role="status">
+        <p>{live ? 'Saved. The post is live.' : 'Draft saved. Only you can see it.'}</p>
+      </div>
+    )}
+    <div class="message" id="restore" role="status" hidden>
+      <p>This browser has unsaved changes to this post.</p>
+      <div class="actions">
+        <button type="button" class="btn" data-restore>Restore them</button>
+        <button type="button" class="btn plain" data-discard>Discard</button>
+      </div>
+    </div>
+
+    <form method="post" id="editor" data-key={param} data-saved={saved} data-failed={error !== ''}>
+      <label class="field">
+        <span>Title</span>
+        <input class="big-input" name="title" value={values.title} maxlength={LIMITS.title} required />
+      </label>
+      <label class="field">
+        <span>Summary</span>
+        <input name="summary" value={values.summary} maxlength={LIMITS.summary} />
+        <small>One or two sentences, shown in the list and in link previews.</small>
+      </label>
+      <div class="two">
+        <label class="field">
+          <span>Address</span>
+          <input name="slug" value={values.slug} maxlength="80" />
+          <small>
+            {live
+              ? 'Changing this breaks links people have already shared.'
+              : 'yajohny.com/blog/… Leave empty to make it from the title.'}
+          </small>
+        </label>
+        <label class="field">
+          <span>Tags</span>
+          <input name="tags" value={values.tags} maxlength={LIMITS.tags} />
+          <small>Separate with commas.</small>
+        </label>
+      </div>
+      <label class="field" id="write">
+        <span>Text (Markdown)</span>
+        <textarea name="body" maxlength={LIMITS.body} spellcheck="true" set:text={values.body} />
+        <small>
+          ## Heading, **bold**, *italic*, [link](https://…), ![image](https://…), - list, &gt; quote, ``` code
+        </small>
+      </label>
+      <div class="preview" id="preview" hidden><div class="prose"></div></div>
+
+      <div class="actions sticky">
+        <div class="actions">
+          {live ? (
+            <Fragment>
+              <button class="btn primary" name="action" value="save">Save changes</button>
+              <button class="btn" name="action" value="unpublish">Unpublish</button>
+            </Fragment>
+          ) : (
+            <Fragment>
+              <button class="btn" name="action" value="save">Save draft</button>
+              <button class="btn primary" name="action" value="publish">Publish</button>
+            </Fragment>
+          )}
+        </div>
+        <button type="button" class="btn plain" data-preview hidden>Preview</button>
+      </div>
+    </form>
+
+    {post && (
+      <details class="danger">
+        <summary>Delete this post</summary>
+        <form method="post">
+          <button class="btn" name="action" value="delete">Delete permanently</button>
+        </form>
+      </details>
+    )}
+  </main>
+</Admin>
+
+<script src="../../../scripts/editor.ts"></script>

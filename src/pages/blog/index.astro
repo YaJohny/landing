@@ -1,0 +1,33 @@
+---
+import Blog from '../../layouts/Blog.astro';
+import { listPublished } from '../../lib/posts';
+import { formatDate, SITE } from '../../lib/site';
+
+const posts = await listPublished();
+---
+
+<Blog title={`Writing — ${SITE.name}`} description={SITE.writing}>
+  <div class="w page">
+    <h1>Writing</h1>
+    <p class="lead">{SITE.writing}</p>
+    {
+      posts.length > 0 ? (
+        <ol class="log">
+          {posts.map((post) => (
+            <li>
+              <a href={`/blog/${post.slug}`}>
+                <div>
+                  <h2>{post.title}</h2>
+                  {post.summary && <p>{post.summary}</p>}
+                </div>
+                <time class="meta" datetime={post.published_at}>{formatDate(post.published_at)}</time>
+              </a>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p>Coming soon.</p>
+      )
+    }
+  </div>
+</Blog>

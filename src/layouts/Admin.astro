@@ -1,0 +1,12 @@
+---
+import '../styles/admin.css';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+}
+---
+
+<Base title={`${Astro.props.title} — Admin`} noindex>
+  <slot />
+</Base>

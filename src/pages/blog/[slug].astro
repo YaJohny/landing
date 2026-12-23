@@ -1,0 +1,25 @@
+---
+import Blog from '../../layouts/Blog.astro';
+import { renderMarkdown } from '../../lib/markdown';
+import { getPublished, tagList } from '../../lib/posts';
+import { formatDate, SITE } from '../../lib/site';
+
+const post = await getPublished(Astro.params.slug!);
+if (!post) return Astro.rewrite('/404');
+const tags = tagList(post.tags);
+---
+
+<Blog
+  title={`${post.title} — ${SITE.name}`}
+  description={post.summary || SITE.writing}
+  type="article"
+>
+  <article class="post">
+    <p class="meta"><time datetime={post.published_at}>{formatDate(post.published_at)}</time></p>
+    <h1>{post.title}</h1>
+    {post.summary && <p class="lead">{post.summary}</p>}
+    {tags.length > 0 && <p class="tags">{tags.map((tag) => `#${tag}`).join('  ')}</p>}
+    <div class="prose" set:html={renderMarkdown(post.body)} />
+    <a class="more" href="/blog">&#8592; All writing</a>
+  </article>
+</Blog>

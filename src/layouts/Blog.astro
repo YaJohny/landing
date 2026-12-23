@@ -1,0 +1,29 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Base from './Base.astro';
+
+type Props = ComponentProps<typeof Base>;
+---
+
+<Base {...Astro.props}>
+  <header class="w">
+    <div class="bar">
+      <a href="/">Jonibek Yarashev</a>
+      <nav aria-label="Main">
+        <a href="/#experience">Experience</a>
+        <a href="/#achievements">Achievements</a>
+        <a href="/blog">Writing</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <span class="place">Tashkent, Uzbekistan</span>
+    </div>
+  </header>
+  <main><slot /></main>
+  <footer class="w">
+    <div class="foot">
+      <span>&copy; {new Date().getFullYear()} Jonibek Yarashev</span>
+      <a href="/rss.xml">RSS</a>
+      <span>yajohny.com</span>
+    </div>
+  </footer>
+</Base>

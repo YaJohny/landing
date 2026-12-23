@@ -1,0 +1,36 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { isLoggedIn, login, MIN_PASSWORD_LENGTH, type LoginResult } from '../../lib/auth';
+
+const MESSAGES: Record<Exclude<LoginResult, 'ok'>, string> = {
+  wrong: 'Wrong password.',
+  limited: 'Too many attempts. Wait 15 minutes, then try again.',
+  unconfigured: `Login is off. Set an ADMIN_PASSWORD secret of at least ${MIN_PASSWORD_LENGTH} characters.`,
+};
+const STATUS = { wrong: 401, limited: 429, unconfigured: 503 };
+
+let message = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const result = await login(Astro.request, Astro.cookies, String(form.get('password') ?? ''));
+  if (result === 'ok') return Astro.redirect('/admin', 303);
+  message = MESSAGES[result];
+  Astro.response.status = STATUS[result];
+} else if (await isLoggedIn(Astro.cookies)) {
+  return Astro.redirect('/admin');
+}
+---
+
+<Admin title="Log in">
+  <main class="admin login">
+    <h1>Log in</h1>
+    {message && <div class="message" role="alert"><p>{message}</p></div>}
+    <form method="post">
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" autocomplete="current-password" required autofocus />
+      </label>
+      <button class="btn primary">Log in</button>
+    </form>
+  </main>
+</Admin>

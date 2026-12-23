@@ -1,0 +1,13 @@
+---
+import Blog from '../layouts/Blog.astro';
+
+Astro.response.status = 404;
+---
+
+<Blog title="Page not found" noindex>
+  <div class="w page">
+    <h1>Page not found</h1>
+    <p class="lead">There is nothing at this address.</p>
+    <a class="more" href="/">&#8592; Home</a>
+  </div>
+</Blog>

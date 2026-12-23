@@ -1,0 +1,39 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { listAll } from '../../lib/posts';
+import { formatDate } from '../../lib/site';
+
+const posts = await listAll();
+const deleted = Astro.url.searchParams.has('deleted');
+---
+
+<Admin title="Posts">
+  <main class="admin">
+    <div class="top">
+      <h1>Posts</h1>
+      <div class="actions">
+        <a class="btn primary" href="/admin/edit/new">New post</a>
+        <a class="btn" href="/blog">View blog</a>
+        <form method="post" action="/admin/logout"><button class="btn plain">Log out</button></form>
+      </div>
+    </div>
+    {deleted && <div class="message" role="status"><p>Post deleted.</p></div>}
+    {
+      posts.length > 0 ? (
+        <ul class="posts">
+          {posts.map((post) => (
+            <li>
+              <span class:list={['state', { live: post.published }]}>
+                {post.published ? 'Published' : 'Draft'}
+              </span>
+              <a class="title" href={`/admin/edit/${post.id}`}>{post.title}</a>
+              <span class="date">Edited {formatDate(post.updated_at)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No posts yet. Your first published post replaces "Coming soon" on the homepage.</p>
+      )
+    }
+  </main>
+</Admin>

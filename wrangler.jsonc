@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "yajohny",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "binding": "ASSETS", "directory": "./dist" },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "yajohny-blog",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Set with: npx wrangler secret put ADMIN_PASSWORD
+  "secrets": { "required": ["ADMIN_PASSWORD"] }
+}

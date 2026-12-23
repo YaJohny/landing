@@ -1,0 +1,27 @@
+{
+  "name": "yajohny",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Personal site and blog of Jonibek Yarashev (yajohny.com)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "wrangler types && astro check && astro build",
+    "preview": "astro preview",
+    "types": "wrangler types",
+    "db:local": "wrangler d1 migrations apply yajohny-blog --local",
+    "db:remote": "wrangler d1 migrations apply yajohny-blog --remote",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.11",
+    "@astrojs/rss": "^4.0.18",
+    "astro": "^7.5.3",
+    "markdown-it": "^15.2.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}
